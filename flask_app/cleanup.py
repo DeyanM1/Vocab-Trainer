@@ -15,15 +15,15 @@ with app.app_context():
     total_removed = 0
     
     for lesson in lessons:
-        # Get all words for this lesson grouped by latin text
+        # Get all words for this lesson grouped by term text
         words = Word.query.filter_by(lesson_id=lesson.id).all()
         
-        # Track seen latin words
+        # Track seen terms
         seen = {}
         duplicates = []
         
         for word in words:
-            key = (word.latin.lower().strip(), word.german.lower().strip())
+            key = (word.term.lower().strip(), word.translation.lower().strip())
             if key in seen:
                 # This is a duplicate
                 duplicates.append(word)

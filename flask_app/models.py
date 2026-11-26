@@ -1,9 +1,64 @@
 from datetime import datetime, timedelta
+import time
+
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
+from sqlalchemy import inspect, text
+from sqlalchemy.exc import OperationalError
 from werkzeug.security import generate_password_hash, check_password_hash
 
+try:
+    from .config import Config
+except ImportError:
+    from config import Config
+
+STREAK_TO_LEARN = Config.STREAK_TO_LEARN
+REVIEW_INTERVAL_HOURS = Config.REVIEW_INTERVAL_HOURS
+
 db = SQLAlchemy()
+
+
+def parse_word_entry(entry):
+    """Return (term, translation) from new or legacy lesson JSON."""
+    if not isinstance(entry, dict):
+        return None, None
+    term = entry.get('term') or entry.get('latein')
+    translation = entry.get('translation') or entry.get('deutsch')
+    return term, translation
+
+
+def migrate_word_columns():
+    """Rename legacy word.french/word.german columns in existing databases."""
+    inspector = inspect(db.engine)
+    if 'word' not in inspector.get_table_names():
+        return
+
+    columns = {column['name'] for column in inspector.get_columns('word')}
+    if 'french' not in columns and 'german' not in columns:
+        return
+
+    last_error = None
+    for _ in range(5):
+        try:
+            with db.engine.begin() as connection:
+                current = {
+                    row[1]
+                    for row in connection.execute(text('PRAGMA table_info(word)'))
+                }
+                if 'french' in current and 'term' not in current:
+                    connection.execute(text('ALTER TABLE word RENAME COLUMN french TO term'))
+                if 'german' in current and 'translation' not in current:
+                    connection.execute(text('ALTER TABLE word RENAME COLUMN german TO translation'))
+            return
+        except OperationalError as exc:
+            # Another worker may have completed the rename first.
+            last_error = exc
+            time.sleep(0.2)
+
+    current = {column['name'] for column in inspect(db.engine).get_columns('word')}
+    if 'term' not in current or 'translation' not in current:
+        raise last_error
+
 
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -25,8 +80,8 @@ class Lesson(db.Model):
 class Word(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     lesson_id = db.Column(db.Integer, db.ForeignKey('lesson.id'))
-    latin = db.Column(db.String(128))
-    german = db.Column(db.String(128))
+    term = db.Column(db.String(128))
+    translation = db.Column(db.String(128))
     stats = db.relationship('UserWordStats', backref='word', lazy='dynamic')
 
 class UserWordStats(db.Model):
@@ -58,9 +113,9 @@ class UserWordStats(db.Model):
             self.correct_count += 1
             self.streak += 1
             self.negative_streak = 0
-            if self.streak >= 3:
+            if self.streak >= STREAK_TO_LEARN:
                 self.is_learned = True
-                self.next_review = datetime.utcnow() + timedelta(hours=24)
+                self.next_review = datetime.utcnow() + timedelta(hours=REVIEW_INTERVAL_HOURS)
             result = "1"
         else:
             self.wrong_count += 1

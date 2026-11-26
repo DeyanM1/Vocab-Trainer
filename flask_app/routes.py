@@ -8,13 +8,14 @@ import random
 
 try:
     from .app import app, db
-    from .models import User, Lesson, Word, UserWordStats
+    from .models import User, Lesson, Word, UserWordStats, parse_word_entry
 except ImportError:
     from app import app, db
-    from models import User, Lesson, Word, UserWordStats
+    from models import User, Lesson, Word, UserWordStats, parse_word_entry
 
-LEARNING_POOL_SIZE = 6
-STREAK_TO_LEARN = 3
+LEARNING_POOL_SIZE = app.config['LEARNING_POOL_SIZE']
+STREAK_TO_LEARN = app.config['STREAK_TO_LEARN']
+MASTERY_STREAK = app.config['MASTERY_STREAK']
 
 def has_ever_learned(stats):
     if not stats:
@@ -104,11 +105,11 @@ def get_next_word():
         streak = data['streak']
         neg_streak = data['negative_streak']
         
-        if streak >= 5:
+        if streak >= MASTERY_STREAK:
             mastered_pool.append(data)
-        elif streak >= 3:
+        elif streak >= STREAK_TO_LEARN:
             learned_pool.append(data)
-        elif neg_streak > 0 or (streak > 0 and streak < 3):
+        elif neg_streak > 0 or (streak > 0 and streak < STREAK_TO_LEARN):
             learning_pool.append(data)
         else:
             rest_pool.append(data)
@@ -220,8 +221,8 @@ def get_next_word():
     
     return jsonify({
         'id': word_obj.id,
-        'latin': word_obj.latin,
-        'german': word_obj.german,
+        'term': word_obj.term,
+        'translation': word_obj.translation,
         'streak': chosen_word['streak'],
         'tier': tier_source,
         'confidence': chosen_word['confidence'],
@@ -315,15 +316,15 @@ def get_learning_status():
         if has_ever_learned(stats):
             learned_ever += 1
         
-        if stats.streak >= 5:
+        if stats.streak >= MASTERY_STREAK:
             mastered += 1
-        elif stats.streak >= 3:
+        elif stats.streak >= STREAK_TO_LEARN:
             learned += 1
-        elif stats.negative_streak > 0 or (stats.streak > 0 and stats.streak < 3):
+        elif stats.negative_streak > 0 or (stats.streak > 0 and stats.streak < STREAK_TO_LEARN):
             learning += 1
             if len(learning_words) < 6:
                 learning_words.append({
-                    'latin': word.latin,
+                    'term': word.term,
                     'streak': stats.streak,
                     'is_demoted': stats.negative_streak > 0
                 })
@@ -432,7 +433,7 @@ def get_progress_breakdown():
                 if has_ever_learned(stats):
                     learned_ever += 1
 
-                if stats.streak >= 5:
+                if stats.streak >= MASTERY_STREAK:
                     mastered += 1
                     learned += 1
                 elif stats.is_learned:
@@ -465,7 +466,10 @@ def stats():
 @app.route('/live-stats')
 @login_required
 def live_stats_page():
-    return render_template('live_stats.html')
+    return render_template(
+        'live_stats.html',
+        live_stats_interval_ms=app.config['LIVE_STATS_INTERVAL_MS'],
+    )
 
 @app.route('/api/live-stats', methods=['GET'])
 @login_required
@@ -522,7 +526,7 @@ def live_stats_data():
                 learned_ever += 1
                 lesson_learned_ever += 1
 
-            if stat.streak >= 5:
+            if stat.streak >= MASTERY_STREAK:
                 mastered += 1
                 learned += 1
                 lesson_mastered += 1
@@ -571,15 +575,14 @@ def live_stats_data():
 @app.route('/import_data')
 @login_required
 def import_data():
-    base_path = os.path.dirname(os.path.abspath(__file__))
-    workspace_root = os.path.dirname(base_path)
+    lessons_dir = app.config['LESSONS_DIR']
+    index_path = app.config['LESSONS_INDEX']
 
     imported_count = 0
     missing_files = []
     import_errors = []
 
     lesson_files = []
-    index_path = os.path.join(workspace_root, 'index.json')
     if os.path.exists(index_path):
         try:
             with open(index_path, 'r', encoding='utf-8') as f:
@@ -589,14 +592,14 @@ def import_data():
                 if isinstance(path, str) and path.endswith('.json'):
                     lesson_files.append(path)
         except Exception as e:
-            import_errors.append(f"index.json: {e}")
+            import_errors.append(f"{os.path.basename(index_path)}: {e}")
 
-    for filename in os.listdir(workspace_root):
+    for filename in os.listdir(lessons_dir):
         if filename.startswith('L') and filename.endswith('.json') and 'LT' not in filename:
             lesson_files.append(filename)
 
     for filename in sorted(set(lesson_files)):
-        lesson_path = os.path.join(workspace_root, filename)
+        lesson_path = os.path.join(lessons_dir, filename)
         if not os.path.exists(lesson_path):
             missing_files.append(filename)
             continue
@@ -614,14 +617,13 @@ def import_data():
                 words_data = json.load(f)
 
             for w in words_data:
-                latin = w.get('latein')
-                german = w.get('deutsch')
-                if not latin or not german:
+                term, translation = parse_word_entry(w)
+                if not term or not translation:
                     continue
 
-                existing_word = Word.query.filter_by(lesson_id=lesson.id, latin=latin).first()
+                existing_word = Word.query.filter_by(lesson_id=lesson.id, term=term).first()
                 if not existing_word:
-                    new_word = Word(lesson_id=lesson.id, latin=latin, german=german)
+                    new_word = Word(lesson_id=lesson.id, term=term, translation=translation)
                     db.session.add(new_word)
                     imported_count += 1
 

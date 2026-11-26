@@ -1,68 +1,110 @@
-# Latin Vocab Trainer
+# Vocab Trainer
 
-A Flask web application for learning Latin vocabulary with spaced repetition.
+A Flask web application for learning vocabulary in any language pair with
+spaced repetition.
+
+## Configuration
+
+All configuration lives in a single `.env` file in the project root. The
+application has no hard-coded secrets, ports, IPs, or database paths.
+
+1. Create the file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Generate a secret key:
+
+   ```bash
+   python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+
+   Put the result in `SECRET_KEY` inside `.env`.
+
+3. Adjust the remaining values. Relative paths are resolved from the project
+   root.
+
+| Variable | Purpose |
+| --- | --- |
+| `SECRET_KEY` | Flask session signing key |
+| `FLASK_HOST` | Bind address (`127.0.0.1` behind nginx, `0.0.0.0` for LAN) |
+| `FLASK_PORT` | Bind port |
+| `FLASK_DEBUG` | Enable Flask debug mode (`true`/`false`) |
+| `DATABASE_URL` | SQLAlchemy database URL |
+| `SQLALCHEMY_TRACK_MODIFICATIONS` | SQLAlchemy event tracking |
+| `LESSONS_DIR` | Folder containing lesson JSON files |
+| `LESSONS_INDEX` | Lesson index file |
+| `LIVE_STATS_INTERVAL_MS` | Live stats refresh interval |
+| `LEARNING_POOL_SIZE` | Number of words kept in the active learning pool |
+| `STREAK_TO_LEARN` | Correct answers needed to mark a word learned |
+| `MASTERY_STREAK` | Streak at which a word counts as mastered |
+| `REVIEW_INTERVAL_HOURS` | Hours until a learned word is due again |
+| `GUNICORN_WORKERS` | Gunicorn worker count (production) |
+| `GUNICORN_TIMEOUT` | Gunicorn timeout in seconds (production) |
+| `GUNICORN_BIND` | Gunicorn listen address |
+| `DEPLOY_DOMAIN` | Domain name used by nginx |
+| `NGINX_LISTEN_PORT` | Port nginx listens on |
+
+`.env` is git-ignored. Never commit it.
 
 ## Quick Deploy to Linux Server
 
 ### Prerequisites
+
 - Ubuntu/Debian Linux server
 - Git installed
 - sudo access
 
-### Option 1: Automated Setup (Recommended)
+Clone or upload the repository, then run:
 
-1. Clone or upload this repository to your server
-2. Set environment variables and run:
 ```bash
-cd /path/to/Latin-Vocab-Trainer
 chmod +x deploy/setup.sh
-sudo DOMAIN=yourdomain.com PORT=5000 REPO_URL=https://github.com/YOUR_USERNAME/Latin-Vocab-Trainer.git ./deploy/setup.sh
+sudo ./deploy/setup.sh
 ```
 
-### Option 2: Manual Setup
+The script installs in place by default. Set `INSTALL_DIR` to install
+somewhere else, and `DOMAIN` to set the nginx server name:
+
+```bash
+sudo INSTALL_DIR=/var/www/vocab-trainer DOMAIN=yourdomain.com ./deploy/setup.sh
+```
+
+It creates `.env` from `.env.example` with a generated `SECRET_KEY` if one does
+not exist. Review `.env` before exposing the app.
+
+### Manual Setup
 
 1. Install dependencies:
-```bash
-sudo apt-get update
-sudo apt-get install python3 python3-pip python3-venv nginx git
-```
 
-2. Create application directory:
-```bash
-sudo mkdir -p /var/www/latin-vocab-trainer
-cd /var/www/latin-vocab-trainer
-sudo cp -r /path/to/Latin-Vocab-Trainer/* .
-```
+   ```bash
+   sudo apt-get update
+   sudo apt-get install python3 python3-pip python3-venv nginx git
+   ```
 
-3. Set up Python environment:
-```bash
-sudo python3 -m venv venv
-sudo source venv/bin/activate
-pip install -r flask_app/requirements.txt
-```
+2. Create the Python environment and install packages:
 
-4. Create environment file:
-```bash
-sudo cp deploy/.env.example .env
-sudo nano .env  # Edit SECRET_KEY
-```
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r deploy/requirements-prod.txt
+   ```
 
-5. Set up systemd service:
-```bash
-sudo cp deploy/latin-vocab.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable latin-vocab
-sudo systemctl start latin-vocab
-```
+3. Create `.env`:
 
-6. Configure nginx:
-```bash
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/latin-vocab
-sudo nano /etc/nginx/sites-available/latin-vocab  # Set your domain
-sudo ln -sf /etc/nginx/sites-available/latin-vocab /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl restart nginx
-```
+   ```bash
+   cp .env.example .env
+   # Edit SECRET_KEY and any other values
+   ```
+
+4. Start Gunicorn through systemd:
+
+   ```bash
+   sudo systemctl restart vocab-trainer
+   sudo systemctl status vocab-trainer
+   ```
+
+   The setup script generates the systemd unit and nginx site automatically.
 
 ## Publishing to GitHub
 
@@ -73,21 +115,24 @@ export GITHUB_TOKEN=your_personal_access_token
 ./deploy/publish.sh
 ```
 
-Create a token at: https://github.com/settings/tokens (scopes: repo)
+Create a token at <https://github.com/settings/tokens> (scopes: `repo`).
 
 ## Development
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r deploy/requirements-prod.txt
 cd flask_app
-python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
-pip install -r requirements.txt
 python app.py
 ```
 
+Make sure `.env` exists in the project root first.
+
 ## Updating Production Safely
 
-If you deploy updates with `rsync --delete`, preserve runtime files that are not in git.
+If you deploy updates with `rsync --delete`, preserve runtime files that are not
+in git.
 
 ```bash
 sudo rsync -av --delete \
@@ -95,30 +140,47 @@ sudo rsync -av --delete \
   --exclude "venv" \
   --exclude "flask_app/app.db" \
   --exclude ".env" \
-  ~/production/Latin-Vocab-Trainer/ /var/www/latin-vocab-trainer/
+  ~/production/Vocab-Trainer/ /var/www/vocab-trainer/
 ```
 
 Then restart:
 
 ```bash
-sudo chown -R www-data:www-data /var/www/latin-vocab-trainer
-sudo systemctl restart latin-vocab
+sudo chown -R www-data:www-data /var/www/vocab-trainer
+sudo systemctl restart vocab-trainer
 ```
 
 ## Adding Lessons
 
-Add JSON files to the root directory and update `index.json`:
+1. Put a lesson JSON file in `LESSONS_DIR` (the project root by default).
+   The filename should start with `L`, for example `L21.json`.
+2. Add the file to `LESSONS_INDEX` (`index.json` by default):
+
+   ```json
+   [
+     {"path": "L19.json", "title": "Lesson 19"},
+     {"path": "L21.json", "title": "Lesson 21"}
+   ]
+   ```
+
+3. Import the words by starting the app (`python app.py`) or visiting
+   `/import_data` while logged in. `/import_data` also picks up any
+   `L*.json` files in `LESSONS_DIR` automatically (files containing `LT` are
+   skipped).
+
+The `title` field is informational; the lesson name shown in the UI comes from
+the filename (`L21.json` becomes `L21`). The startup import in `app.py` only
+runs with `python app.py`, so use `/import_data` after a gunicorn deploy.
+
+Lesson format (`L21.json`):
 
 ```json
 [
-  {"path": "L21.json", "title": "Lesson 21"}
+  {"term": "aimer", "translation": "lieben"},
+  {"term": "la maison", "translation": "das Haus"}
 ]
 ```
 
-Lesson format (L21.json):
-```json
-[
-  {"latein": "Poenus", "deutsch": "der Punier"},
-  {"latein": " Hispania", "deutsch": "Spanien"}
-]
-```
+`term` is the word/phrase being learned and `translation` is its meaning. The
+legacy keys `latein` and `deutsch` are still accepted when importing old lesson
+files.

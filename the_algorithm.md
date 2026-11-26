@@ -11,6 +11,11 @@ Der Vokabeltrainer verwendet einen **prioritätsbasierten Lernalgorithmus** mit 
 - Das System wählt kontinuierlich die nächste Vokabel basierend auf Prioritäten
 - du lernst so lange du willst
 
+> Die Werte `LEARNING_POOL_SIZE` (Pool-Größe, Standard 6), `STREAK_TO_LEARN`
+> (Streak bis "Gelernt", Standard 3), `MASTERY_STREAK` (Streak bis "Gemeistert",
+> Standard 5) und `REVIEW_INTERVAL_HOURS` (Wiederholungsintervall, Standard 24)
+> werden aus der `.env` gelesen und sind nicht im Code fest verdrahtet.
+
 ### Lernregeln
 
 | Regel | Beschreibung |
@@ -124,8 +129,8 @@ Gibt die nächste Vokabel basierend auf dem Algorithmus zurück.
 ```json
 {
   "id": 42,
-  "latin": "amare",
-  "german": "lieben",
+  "term": "aimer",
+  "translation": "lieben",
   "streak": 2,
   "tier": "learning",
   "confidence": 0.75,

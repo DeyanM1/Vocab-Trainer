@@ -1,5 +1,5 @@
-flask_app/venv/
-venv/
+flask_app/.venv/
+.venv/
 __pycache__/
 flask_app/__pycache__/
 *.pyc
@@ -7,3 +7,4 @@ flask_app/*.pyc
 flask_app/app.db
 .env
 *.log
+uv.lock

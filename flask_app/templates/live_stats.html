@@ -150,6 +150,6 @@ async function loadLiveStats() {
 }
 
 loadLiveStats();
-setInterval(loadLiveStats, 5000);
+setInterval(loadLiveStats, {{ live_stats_interval_ms }});
 </script>
 {% endblock %}

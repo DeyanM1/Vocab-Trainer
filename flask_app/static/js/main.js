@@ -165,7 +165,7 @@ function showWord(word) {
     const vokabelEl = document.getElementById('vokabel');
     const uebersetzungEl = document.getElementById('uebersetzung');
     
-    vokabelEl.innerText = word.latin;
+    vokabelEl.innerText = word.term;
     uebersetzungEl.innerText = "";
     uebersetzungEl.classList.remove('revealed');
     showingTranslation = false;
@@ -177,7 +177,7 @@ function revealTranslation() {
     if (!currentWord || showingTranslation) return;
     
     const uebersetzungEl = document.getElementById('uebersetzung');
-    uebersetzungEl.innerText = currentWord.german;
+    uebersetzungEl.innerText = currentWord.translation;
     uebersetzungEl.classList.add('revealed');
     showingTranslation = true;
 }

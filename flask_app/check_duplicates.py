@@ -17,15 +17,15 @@ with app.app_context():
         print(f"\n=== L20 Words (showing first 20) ===")
         words = Word.query.filter_by(lesson_id=l20.id).limit(20).all()
         for w in words:
-            print(f"  {w.id}: {w.latin} = {w.german}")
+            print(f"  {w.id}: {w.term} = {w.translation}")
         
         # Check for exact duplicates
         print(f"\n=== Checking for duplicates in L20 ===")
         all_words = Word.query.filter_by(lesson_id=l20.id).all()
         seen = {}
         for w in all_words:
-            key = (w.latin, w.german)
+            key = (w.term, w.translation)
             if key in seen:
-                print(f"DUPLICATE: ID {w.id} = {w.latin} / {w.german} (original ID: {seen[key]})")
+                print(f"DUPLICATE: ID {w.id} = {w.term} / {w.translation} (original ID: {seen[key]})")
             else:
                 seen[key] = w.id
