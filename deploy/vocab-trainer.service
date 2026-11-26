@@ -1,0 +1,12 @@
+[Unit]
+Description=Vocab Trainer
+After=network.target
+
+[Service]
+User=deyan
+WorkingDirectory=/home/deyan/dev/Vocab-Trainer
+ExecStart=/home/deyan/dev/Vocab-Trainer/deploy/deploy.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
