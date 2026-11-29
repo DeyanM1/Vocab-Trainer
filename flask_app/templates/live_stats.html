@@ -6,7 +6,7 @@
         <div class="live-hero-copy">
             <p class="live-eyebrow">Second Screen Monitor</p>
             <h1>Live Lernradar</h1>
-            <p class="live-subtitle">In Echtzeit sehen, wo deine Energie hingeht: Fokus, Fortschritt und faellige Karten auf einen Blick.</p>
+            <p class="live-subtitle">In Echtzeit sehen, wo deine Energie hingeht: Fokus, Fortschritt und fällige Karten auf einen Blick.</p>
         </div>
         <div class="live-hero-side">
             <div class="live-spotlight">
@@ -29,10 +29,10 @@
         <article class="live-kpi-card"><span>Gelernt</span><strong id="kpiLearned">0</strong><em>Markiert als gelernt</em></article>
         <article class="live-kpi-card" id="kpiCardLearning"><span>Schwierig</span><strong id="kpiLearning">0</strong><em>Braucht Wiederholung</em></article>
         <article class="live-kpi-card"><span>Neu</span><strong id="kpiUnseen">0</strong><em>Noch nicht gesehen</em></article>
-        <article class="live-kpi-card"><span>Mastered</span><strong id="kpiMastered">0</strong><em>Sehr sicher</em></article>
-        <article class="live-kpi-card"><span>Heute wiederholt</span><strong id="kpiReviewed">0</strong><em>Tagesaktivitaet</em></article>
-        <article class="live-kpi-card" id="kpiCardDue"><span>Faellig jetzt</span><strong id="kpiDue">0</strong><em>Dringende Karten</em></article>
-        <article class="live-kpi-card"><span>Durchschnittssicherheit</span><strong id="kpiConfidence">0%</strong><em>Stabilitaet im Abruf</em></article>
+        <article class="live-kpi-card"><span>Gemeistert</span><strong id="kpiMastered">0</strong><em>Sehr sicher</em></article>
+        <article class="live-kpi-card"><span>Heute wiederholt</span><strong id="kpiReviewed">0</strong><em>Tagesaktivität</em></article>
+        <article class="live-kpi-card" id="kpiCardDue"><span>Fällig jetzt</span><strong id="kpiDue">0</strong><em>Dringende Karten</em></article>
+        <article class="live-kpi-card"><span>Durchschnittssicherheit</span><strong id="kpiConfidence">0%</strong><em>Stabilität im Abruf</em></article>
     </div>
 
     <section class="live-lessons-section">
@@ -59,7 +59,7 @@ function getHealthLabel(due, learning, words) {
     const pressure = ((due * 1.2) + learning) / safeWords;
 
     if (pressure >= 0.45) {
-        return { text: 'Kritisch: Fokus auf faellige Karten', tone: 'is-critical' };
+        return { text: 'Kritisch: Fokus auf fällige Karten', tone: 'is-critical' };
     }
     if (pressure >= 0.2) {
         return { text: 'Aktiv: Gute Lernphase', tone: 'is-active' };
@@ -135,8 +135,8 @@ async function loadLiveStats() {
                 <div class="live-lesson-meta">
                     <span class="live-chip">${asInt(lesson.learned)}/${asInt(lesson.total)} gelernt</span>
                     <span class="live-chip">${asInt(lesson.learning)} schwierig</span>
-                    <span class="live-chip">${asInt(lesson.mastered)} mastered</span>
-                    <span class="live-chip">${asInt(lesson.due)} faellig</span>
+                    <span class="live-chip">${asInt(lesson.mastered)} gemeistert</span>
+                    <span class="live-chip">${asInt(lesson.due)} fällig</span>
                 </div>
             `;
             list.appendChild(item);
