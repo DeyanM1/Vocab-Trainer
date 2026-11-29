@@ -60,6 +60,20 @@ def env_int(name):
         ) from exc
 
 
+def env_choice(name, choices, default=None):
+    value = os.environ.get(name)
+    if value is None or value.strip() == '':
+        if default is not None:
+            return default
+        value = require_env(name)
+    value = value.strip().lower()
+    if value not in choices:
+        raise RuntimeError(
+            f"Environment variable '{name}' must be one of: {', '.join(choices)}."
+        )
+    return value
+
+
 def resolve_path(value):
     if os.path.isabs(value):
         return os.path.normpath(value)
@@ -98,6 +112,7 @@ class Config:
     LESSONS_INDEX = resolve_path(require_env('LESSONS_INDEX'))
 
     LIVE_STATS_INTERVAL_MS = env_int('LIVE_STATS_INTERVAL_MS')
+    DEFAULT_THEME = env_choice('DEFAULT_THEME', ('light', 'dark', 'oled'), 'light')
 
     LEARNING_POOL_SIZE = env_int('LEARNING_POOL_SIZE')
     STREAK_TO_LEARN = env_int('STREAK_TO_LEARN')

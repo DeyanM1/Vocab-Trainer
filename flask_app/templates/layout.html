@@ -58,13 +58,18 @@
     <script>
         const THEME_ORDER = ['light', 'dark', 'oled'];
         const THEME_LABELS = { light: 'Hell', dark: 'Dunkel', oled: 'OLED' };
+        const DEFAULT_THEME = {{ config['DEFAULT_THEME'] | tojson }};
 
         function getTheme() {
             const stored = localStorage.getItem('theme');
             if (THEME_ORDER.includes(stored)) {
                 return stored;
             }
-            return localStorage.getItem('darkMode') === 'true' ? 'dark' : 'light';
+            const legacyTheme = localStorage.getItem('darkMode');
+            if (legacyTheme !== null) {
+                return legacyTheme === 'true' ? 'dark' : 'light';
+            }
+            return DEFAULT_THEME;
         }
 
         function applyTheme(theme) {

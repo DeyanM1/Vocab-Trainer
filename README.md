@@ -39,6 +39,7 @@ application has no hard-coded secrets, ports, IPs, or database paths.
 | `LESSONS_DIR` | Folder containing lesson JSON files |
 | `LESSONS_INDEX` | Lesson index file |
 | `LIVE_STATS_INTERVAL_MS` | Live stats refresh interval |
+| `DEFAULT_THEME` | Initial theme for visitors without a saved preference: `light`, `dark`, or `oled` |
 | `LEARNING_POOL_SIZE` | Number of words kept in the active learning pool |
 | `STREAK_TO_LEARN` | Correct answers needed to mark a word learned |
 | `MASTERY_STREAK` | Streak at which a word counts as mastered |
@@ -48,6 +49,9 @@ application has no hard-coded secrets, ports, IPs, or database paths.
 | `GUNICORN_BIND` | Gunicorn listen address |
 | `DEPLOY_DOMAIN` | Domain name used by nginx |
 | `NGINX_LISTEN_PORT` | Port nginx listens on |
+
+`DEFAULT_THEME` is used until a visitor picks a theme; the browser then stores
+that choice in `localStorage`.
 
 `.env` is git-ignored. Never commit it.
 
