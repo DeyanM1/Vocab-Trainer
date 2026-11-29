@@ -1,8 +1,9 @@
 import json
 import os
 
-from flask import Flask
-from flask_login import LoginManager
+from flask import Flask, request
+from flask_login import LoginManager, current_user, login_user
+from sqlalchemy.exc import IntegrityError
 
 try:
     from .config import Config
@@ -18,13 +19,48 @@ db.init_app(app)
 login = LoginManager(app)
 login.login_view = 'login'   # pyright: ignore[reportAttributeAccessIssue]
 
+def ensure_default_user(sync_password=False):
+    """Return the default user, creating it when single-user mode is active."""
+    username = app.config['DEFAULT_USERNAME']
+    password = app.config['DEFAULT_PASSWORD']
+    if not username or not password:
+        raise RuntimeError(
+            'LOGIN=false requires DEFAULT_USERNAME and DEFAULT_PASSWORD to be set in .env.'
+        )
+
+    user = User.query.filter_by(username=username).first()
+    if user is None:
+        user = User(username=username)
+        user.set_password(password)
+        db.session.add(user)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # Another worker created the same user concurrently.
+            db.session.rollback()
+            user = User.query.filter_by(username=username).first()
+    elif sync_password and (not user.password_hash or not user.check_password(password)):
+        user.set_password(password)
+        db.session.commit()
+    return user
+
+
 with app.app_context():
     db.create_all()
     migrate_word_columns()
+    if not app.config['LOGIN']:
+        ensure_default_user(sync_password=True)
 
 @login.user_loader
 def load_user(id):
     return User.query.get(int(id))
+
+@app.before_request
+def auto_login_default_user():
+    if app.config['LOGIN'] or request.endpoint == 'static':
+        return
+    if not current_user.is_authenticated:
+        login_user(ensure_default_user())
 
 try:
     from .routes import *

@@ -36,7 +36,20 @@ body.dark-mode {
     --accent: #888;
 }
 
+body.oled-mode {
+    --bg: #000;
+    --surface: #000;
+    --text: #fff;
+    --text-muted: #9a9a9a;
+    --border: #262626;
+    --accent: #fff;
+    --correct: #00ff66;
+    --wrong: #ff2e4d;
+}
+
 .nav {
+    position: relative;
+    z-index: 1100;
     padding: 1rem 1.5rem;
     display: flex;
     justify-content: space-between;
@@ -51,6 +64,13 @@ body.dark-mode {
     font-weight: 500;
     color: var(--text-muted);
     letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.nav-brand:hover {
+    color: var(--text);
 }
 
 .nav-links {
@@ -88,10 +108,12 @@ body.dark-mode {
     color: var(--text);
 }
 
-.theme-toggle .sun-icon { display: none; }
-.theme-toggle .moon-icon { display: block; }
-body.dark-mode .theme-toggle .sun-icon { display: block; }
-body.dark-mode .theme-toggle .moon-icon { display: none; }
+.theme-toggle .sun-icon,
+.theme-toggle .moon-icon,
+.theme-toggle .oled-icon { display: none; }
+body:not(.dark-mode):not(.oled-mode) .theme-toggle .sun-icon { display: block; }
+body.dark-mode .theme-toggle .moon-icon { display: block; }
+body.oled-mode .theme-toggle .oled-icon { display: block; }
 
 main {
     flex: 1;
@@ -1064,4 +1086,120 @@ body.dark-mode .auth-footer a {
     .live-status-row {
         flex-direction: column;
     }
+}
+
+/* OLED theme: pure black/white surfaces with green/red secondary markings. */
+body.oled-mode .nav,
+body.oled-mode .lektion-popup-inner,
+body.oled-mode .auth-card,
+body.oled-mode .lesson-stat-card,
+body.oled-mode .live-hero,
+body.oled-mode .live-spotlight,
+body.oled-mode .live-kpi-card,
+body.oled-mode .live-kpi-card.is-hot,
+body.oled-mode .live-lessons-section,
+body.oled-mode .live-lesson-item,
+body.oled-mode .live-status-pill,
+body.oled-mode .live-chip,
+body.oled-mode .mobile-fullscreen-btn {
+    background: #000;
+    box-shadow: none;
+}
+
+body.oled-mode .live-stats-page::before {
+    display: none;
+}
+
+body.oled-mode .live-spotlight,
+body.oled-mode .live-kpi-card {
+    border-color: var(--border);
+}
+
+body.oled-mode .lektion-popup-inner,
+body.oled-mode .auth-card,
+body.oled-mode .live-hero {
+    border: 1px solid var(--border);
+}
+
+body.oled-mode .lektion-popup {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+body.oled-mode .lektion-label {
+    border: 1px solid var(--border);
+}
+
+body.oled-mode .lektion-checkbox:checked + .lektion-label,
+body.oled-mode .start-btn,
+body.oled-mode .auth-btn {
+    background: #fff;
+    color: #000;
+}
+
+body.oled-mode .start-btn:hover,
+body.oled-mode .auth-btn:hover {
+    background: #cfcfcf;
+    color: #000;
+}
+
+body.oled-mode .btn-correct {
+    background: var(--correct);
+    color: #000;
+}
+
+body.oled-mode .btn-correct:hover {
+    background: #66ffa0;
+    color: #000;
+}
+
+body.oled-mode .btn-wrong {
+    background: var(--wrong);
+    color: #000;
+}
+
+body.oled-mode .btn-wrong:hover {
+    background: #ff647a;
+    color: #000;
+}
+
+body.oled-mode .progress-fill {
+    background: #fff;
+}
+
+body.oled-mode .form-group input:focus {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+body.oled-mode .live-status-pill.is-active {
+    color: #fff;
+    border-color: #fff;
+    background: #000;
+}
+
+body.oled-mode .live-status-pill.is-critical {
+    color: var(--wrong);
+    border-color: var(--wrong);
+    background: #000;
+}
+
+body.oled-mode .live-kpi-card.is-hot,
+body.oled-mode .live-lesson-item.is-critical {
+    border-color: var(--wrong);
+    background: #000;
+}
+
+body.oled-mode .live-status-pill.is-stable {
+    color: var(--correct);
+    border-color: var(--correct);
+    background: #000;
+}
+
+body.oled-mode .live-lesson-item.is-strong {
+    border-color: var(--correct);
+    background: #000;
+}
+
+body.oled-mode .live-lesson-item.is-growing {
+    border-color: var(--text-muted);
 }

@@ -5,6 +5,20 @@ let showingTranslation = false;
 let isActive = false;
 
 const fullscreenBtn = document.getElementById('mobileFullscreenBtn');
+const brandLink = document.querySelector('.nav-brand');
+const lessonPopup = document.getElementById('lektionPopup');
+
+function openLessonPopup() {
+    if (!lessonPopup) return;
+    lessonPopup.style.display = 'flex';
+}
+
+if (brandLink && lessonPopup) {
+    brandLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLessonPopup();
+    });
+}
 
 let sessionStats = { 
     total: 0, 

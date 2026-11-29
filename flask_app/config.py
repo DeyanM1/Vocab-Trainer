@@ -42,8 +42,13 @@ def require_env(name):
     return value
 
 
-def env_bool(name):
-    return require_env(name).strip().lower() in ('1', 'true', 'yes', 'on')
+def env_bool(name, default=None):
+    value = os.environ.get(name)
+    if value is None or value.strip() == '':
+        if default is not None:
+            return default
+        value = require_env(name)
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def env_int(name):
@@ -83,6 +88,11 @@ class Config:
     FLASK_HOST = require_env('FLASK_HOST')
     FLASK_PORT = env_int('FLASK_PORT')
     DEBUG = env_bool('FLASK_DEBUG')
+
+    # When LOGIN is disabled every request is authenticated as the default user.
+    LOGIN = env_bool('LOGIN', True)
+    DEFAULT_USERNAME = os.environ.get('DEFAULT_USERNAME', '').strip()
+    DEFAULT_PASSWORD = os.environ.get('DEFAULT_PASSWORD', '')
 
     LESSONS_DIR = resolve_path(require_env('LESSONS_DIR'))
     LESSONS_INDEX = resolve_path(require_env('LESSONS_INDEX'))

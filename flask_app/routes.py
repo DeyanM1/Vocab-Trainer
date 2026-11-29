@@ -16,6 +16,7 @@ except ImportError:
 LEARNING_POOL_SIZE = app.config['LEARNING_POOL_SIZE']
 STREAK_TO_LEARN = app.config['STREAK_TO_LEARN']
 MASTERY_STREAK = app.config['MASTERY_STREAK']
+LOGIN_ENABLED = app.config['LOGIN']
 
 def has_ever_learned(stats):
     if not stats:
@@ -32,6 +33,8 @@ def index():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    if not LOGIN_ENABLED:
+        return redirect(url_for('index'))
     if current_user.is_authenticated:
         return redirect(url_for('index'))
     if request.method == 'POST':
@@ -50,11 +53,15 @@ def login():
 
 @app.route('/logout')
 def logout():
+    if not LOGIN_ENABLED:
+        return redirect(url_for('index'))
     logout_user()
     return redirect(url_for('index'))
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
+    if not LOGIN_ENABLED:
+        return redirect(url_for('index'))
     if current_user.is_authenticated:
         return redirect(url_for('index'))
     if request.method == 'POST':

@@ -31,6 +31,9 @@ application has no hard-coded secrets, ports, IPs, or database paths.
 | `FLASK_HOST` | Bind address (`127.0.0.1` behind nginx, `0.0.0.0` for LAN) |
 | `FLASK_PORT` | Bind port |
 | `FLASK_DEBUG` | Enable Flask debug mode (`true`/`false`) |
+| `LOGIN` | Enable multi-user login (`true`) or auto-login every visitor (`false`) |
+| `DEFAULT_USERNAME` | User created and used automatically when `LOGIN=false` |
+| `DEFAULT_PASSWORD` | Password for the default user (kept in sync with the database) |
 | `DATABASE_URL` | SQLAlchemy database URL |
 | `SQLALCHEMY_TRACK_MODIFICATIONS` | SQLAlchemy event tracking |
 | `LESSONS_DIR` | Folder containing lesson JSON files |
@@ -47,6 +50,17 @@ application has no hard-coded secrets, ports, IPs, or database paths.
 | `NGINX_LISTEN_PORT` | Port nginx listens on |
 
 `.env` is git-ignored. Never commit it.
+
+### Single-user mode (no login)
+
+Set `LOGIN=false` to turn the app into a single-user instance. No login or
+registration form is shown, `/login`, `/logout`, and `/register` redirect to the
+main page, and every request is automatically authenticated as
+`DEFAULT_USERNAME`. That user is created on startup and its password is kept in
+sync with `DEFAULT_PASSWORD`.
+
+With `LOGIN=true` (the default in `.env.example`) the app keeps the normal
+multi-user login and registration flow.
 
 ## Quick Deploy to Linux Server
 
