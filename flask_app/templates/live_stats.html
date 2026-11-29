@@ -4,8 +4,7 @@
 <main class="live-stats-page">
     <section class="live-hero">
         <div class="live-hero-copy">
-            <p class="live-eyebrow">Second Screen Monitor</p>
-            <h1>Live Lernradar</h1>
+            <h1>Live Statistiken</h1>
             <p class="live-subtitle">In Echtzeit sehen, wo deine Energie hingeht: Fokus, Fortschritt und fällige Karten auf einen Blick.</p>
         </div>
         <div class="live-hero-side">
@@ -17,23 +16,28 @@
                 </div>
             </div>
             <div class="live-status-row">
-                <p class="live-status-pill" id="liveStatsUpdated">Aktualisiert: -</p>
+                <button class="live-status-pill live-refresh-button" id="liveStatsUpdated" type="button" aria-label="Statistiken jetzt aktualisieren" title="Statistiken jetzt aktualisieren">Aktualisiert: -</button>
                 <p class="live-status-pill" id="liveHealthBadge">Status wird berechnet</p>
             </div>
         </div>
     </section>
 
-    <div class="live-kpi-grid" id="liveKpiGrid">
-        <article class="live-kpi-card"><span>Lektionen</span><strong id="kpiLessons">0</strong><em>Aktiv im Fokus</em></article>
-        <article class="live-kpi-card"><span>Vokabeln</span><strong id="kpiWords">0</strong><em>Gesamter Wortschatz</em></article>
-        <article class="live-kpi-card"><span>Gelernt</span><strong id="kpiLearned">0</strong><em>Markiert als gelernt</em></article>
-        <article class="live-kpi-card" id="kpiCardLearning"><span>Schwierig</span><strong id="kpiLearning">0</strong><em>Braucht Wiederholung</em></article>
-        <article class="live-kpi-card"><span>Neu</span><strong id="kpiUnseen">0</strong><em>Noch nicht gesehen</em></article>
-        <article class="live-kpi-card"><span>Gemeistert</span><strong id="kpiMastered">0</strong><em>Sehr sicher</em></article>
-        <article class="live-kpi-card"><span>Heute wiederholt</span><strong id="kpiReviewed">0</strong><em>Tagesaktivität</em></article>
-        <article class="live-kpi-card" id="kpiCardDue"><span>Fällig jetzt</span><strong id="kpiDue">0</strong><em>Dringende Karten</em></article>
-        <article class="live-kpi-card"><span>Durchschnittssicherheit</span><strong id="kpiConfidence">0%</strong><em>Stabilität im Abruf</em></article>
-    </div>
+    <section class="live-general-section">
+        <div class="live-section-head">
+            <h2>Allgemeine Statistiken</h2>
+        </div>
+        <div class="live-kpi-grid" id="liveKpiGrid">
+            <article class="live-kpi-card"><span>Lektionen</span><strong id="kpiLessons">0</strong><em>Aktiv im Fokus</em></article>
+            <article class="live-kpi-card"><span>Vokabeln</span><strong id="kpiWords">0</strong><em>Gesamter Wortschatz</em></article>
+            <article class="live-kpi-card"><span>Gelernt</span><strong id="kpiLearned">0</strong><em>Markiert als gelernt</em></article>
+            <article class="live-kpi-card" id="kpiCardLearning"><span>Schwierig</span><strong id="kpiLearning">0</strong><em>Braucht Wiederholung</em></article>
+            <article class="live-kpi-card"><span>Neu</span><strong id="kpiUnseen">0</strong><em>Noch nicht gesehen</em></article>
+            <article class="live-kpi-card"><span>Gemeistert</span><strong id="kpiMastered">0</strong><em>Sehr sicher</em></article>
+            <article class="live-kpi-card"><span>Heute wiederholt</span><strong id="kpiReviewed">0</strong><em>Tagesaktivität</em></article>
+            <article class="live-kpi-card" id="kpiCardDue"><span>Fällig jetzt</span><strong id="kpiDue">0</strong><em>Dringende Karten</em></article>
+            <article class="live-kpi-card"><span>Durchschnittssicherheit</span><strong id="kpiConfidence">0%</strong><em>Stabilität im Abruf</em></article>
+        </div>
+    </section>
 
     <section class="live-lessons-section">
         <div class="live-section-head">
@@ -149,6 +153,7 @@ async function loadLiveStats() {
     }
 }
 
+document.getElementById('liveStatsUpdated').addEventListener('click', loadLiveStats);
 loadLiveStats();
 setInterval(loadLiveStats, {{ live_stats_interval_ms }});
 </script>

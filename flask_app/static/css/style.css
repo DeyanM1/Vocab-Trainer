@@ -186,12 +186,12 @@ main {
 
 .control-btn {
     padding: 0.875rem 2.5rem;
-    border: none;
-    border-radius: 2rem;
+    border: 1px solid transparent;
+    border-radius: 0;
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: transform 0.16s ease;
     font-family: var(--font);
 }
 
@@ -201,26 +201,27 @@ main {
 }
 
 .btn-wrong:hover {
-    background: var(--wrong);
-    color: white;
+    transform: scale(1.05);
 }
 
 .btn-correct {
     background: var(--accent);
+    border-color: var(--accent);
     color: white;
 }
 
 .btn-correct:hover {
-    background: #000;
-    color: white;
+    transform: scale(1.05);
+}
+
+.control-btn:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
 }
 
 body.dark-mode .btn-correct {
     background: #666;
-}
-
-body.dark-mode .btn-correct:hover {
-    background: #888;
+    border-color: #666;
 }
 
 .control-btn:active {
@@ -287,7 +288,7 @@ body.dark-mode .btn-correct:hover {
 .lektion-popup-inner {
     background: var(--surface);
     padding: 2rem;
-    border-radius: 1rem;
+    border-radius: 0;
     width: 90%;
     max-width: 400px;
     text-align: center;
@@ -322,7 +323,7 @@ body.dark-mode .btn-correct:hover {
 
 .lektion-list::-webkit-scrollbar-thumb {
     background: var(--border);
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .lektion-list::-webkit-scrollbar-thumb:hover {
@@ -344,7 +345,7 @@ body.dark-mode .btn-correct:hover {
     flex: 1;
     padding: 0.75rem 1rem;
     background: var(--bg);
-    border-radius: 0.5rem;
+    border-radius: 0;
     cursor: pointer;
     font-size: 0.9rem;
     color: var(--text-muted);
@@ -370,7 +371,7 @@ body.dark-mode .btn-correct:hover {
     background: var(--accent);
     color: white;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 0;
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
@@ -419,7 +420,7 @@ body.dark-mode .start-btn:hover {
 
 kbd {
     background: var(--border);
-    border-radius: 3px;
+    border-radius: 0;
     padding: 2px 5px;
     font-family: inherit;
     font-size: 0.7rem;
@@ -431,7 +432,7 @@ kbd {
     background: var(--border);
     color: var(--text-muted);
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 0;
     font-size: 0.8rem;
     cursor: pointer;
     font-family: var(--font);
@@ -452,7 +453,7 @@ kbd {
 .stat-card {
     background: var(--bg);
     padding: 1.5rem 1rem;
-    border-radius: 0.75rem;
+    border-radius: 0;
     text-align: center;
 }
 
@@ -525,7 +526,7 @@ body.fullscreen-mode .hinweis {
     .control-btn {
         min-width: 7rem;
         padding: 0.85rem 1.25rem;
-        border-radius: 999px;
+        border-radius: 0;
     }
 
     .counter {
@@ -548,7 +549,7 @@ body.fullscreen-mode .hinweis {
 
 .auth-card {
     background: var(--surface);
-    border-radius: 1rem;
+    border-radius: 0;
     padding: 2.5rem;
     width: 100%;
     max-width: 400px;
@@ -595,7 +596,7 @@ body.fullscreen-mode .hinweis {
 .form-group input {
     padding: 0.875rem 1rem;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 0;
     font-size: 1rem;
     background: var(--bg);
     color: var(--text);
@@ -624,7 +625,7 @@ body.dark-mode .form-group input:focus {
     background: var(--accent);
     color: white;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 0;
     font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
@@ -694,7 +695,7 @@ body.dark-mode .auth-footer a {
 .lesson-stat-card {
     background: var(--surface);
     padding: 1.25rem;
-    border-radius: 0.75rem;
+    border-radius: 0;
     border: 1px solid var(--border);
 }
 
@@ -756,7 +757,7 @@ body.dark-mode .auth-footer a {
     inset: -120px -80px auto auto;
     width: 420px;
     height: 420px;
-    border-radius: 50%;
+    border-radius: 0;
     background: radial-gradient(circle, rgba(51, 51, 51, 0.15) 0%, rgba(51, 51, 51, 0) 68%);
     pointer-events: none;
 }
@@ -769,7 +770,7 @@ body.dark-mode .auth-footer a {
     gap: 1rem;
     padding: 1.3rem;
     border: 1px solid var(--border);
-    border-radius: 1rem;
+    border-radius: 0;
     background:
         linear-gradient(155deg, color-mix(in srgb, var(--surface) 90%, var(--accent) 10%) 0%, var(--surface) 65%),
         linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
@@ -808,9 +809,14 @@ body.dark-mode .auth-footer a {
 
 .live-spotlight {
     padding: 0.95rem;
-    border-radius: 0.85rem;
+    border-radius: 0;
     border: 1px solid color-mix(in srgb, var(--border) 75%, var(--accent) 25%);
     background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 86%, var(--accent) 14%) 0%, var(--surface) 100%);
+    transition: transform 0.25s ease;
+}
+
+.live-spotlight:hover {
+    transform: translateY(-2px);
 }
 
 .live-spotlight span {
@@ -830,7 +836,7 @@ body.dark-mode .auth-footer a {
 .live-spotlight-track {
     width: 100%;
     height: 10px;
-    border-radius: 999px;
+    border-radius: 0;
     background: color-mix(in srgb, var(--border) 85%, var(--text) 15%);
     overflow: hidden;
 }
@@ -851,11 +857,27 @@ body.dark-mode .auth-footer a {
 
 .live-status-pill {
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 0px;
     padding: 0.42rem 0.72rem;
     font-size: 0.78rem;
     color: var(--text-muted);
     background: color-mix(in srgb, var(--surface) 88%, var(--accent) 12%);
+    transition: transform 0.25s ease;
+}
+
+.live-status-pill:hover {
+    transform: translateY(-2px);
+}
+
+.live-refresh-button {
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+}
+
+.live-refresh-button:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
 }
 
 .live-status-pill.is-active {
@@ -887,26 +909,15 @@ body.dark-mode .auth-footer a {
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--border) 76%, var(--accent) 24%);
     background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 90%, var(--accent) 10%) 0%, var(--surface) 100%);
-    border-radius: 0.75rem;
+    border-radius: 0;/*0.75rem;*/
     padding: 0.85rem;
     display: flex;
     flex-direction: column;
     gap: 0.28rem;
     min-height: 116px;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.05);
-    transform: translateY(8px);
     animation: liveCardIn 0.55s ease forwards;
-}
-
-.live-kpi-card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: color-mix(in srgb, var(--accent) 72%, transparent 28%);
-    opacity: 0.65;
+    transition: border-color 0.2s ease, transform 0.25s ease;
 }
 
 .live-kpi-card span {
@@ -928,14 +939,30 @@ body.dark-mode .auth-footer a {
     color: var(--text-muted);
 }
 
+.live-kpi-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 52%, var(--border) 48%);
+    transform: translateY(-2px);
+}
+
 .live-kpi-card.is-hot {
     border-color: rgba(187, 67, 67, 0.55);
     background: linear-gradient(145deg, rgba(187, 67, 67, 0.18) 0%, var(--surface) 66%);
 }
 
+.live-kpi-card.is-hot:hover {
+    border-color: rgba(187, 67, 67, 0.85);
+}
+
+.live-general-section {
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface) 94%, var(--accent) 6%);
+    padding: 1rem;
+}
+
 .live-lessons-section {
     border: 1px solid var(--border);
-    border-radius: 0.95rem;
+    border-radius: 0;
     background: color-mix(in srgb, var(--surface) 94%, var(--accent) 6%);
     padding: 1rem;
 }
@@ -968,7 +995,7 @@ body.dark-mode .auth-footer a {
 .live-lesson-item {
     border: 1px solid var(--border);
     background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, var(--accent) 6%) 0%, var(--surface) 100%);
-    border-radius: 0.75rem;
+    border-radius: 0;
     padding: 0.9rem;
     transition: border-color 0.2s ease, transform 0.25s ease;
 }
@@ -999,7 +1026,7 @@ body.dark-mode .auth-footer a {
 .live-lesson-bar {
     height: 9px;
     background: var(--border);
-    border-radius: 999px;
+    border-radius: 0;
     overflow: hidden;
 }
 
@@ -1018,7 +1045,7 @@ body.dark-mode .auth-footer a {
 
 .live-chip {
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 0;
     padding: 0.22rem 0.5rem;
     font-size: 0.72rem;
     color: var(--text-muted);
@@ -1046,17 +1073,16 @@ body.dark-mode .auth-footer a {
 @keyframes liveCardIn {
     from {
         opacity: 0;
-        transform: translateY(12px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
 @media (max-width: 1000px) {
     .live-hero {
         grid-template-columns: 1fr;
+        gap: 1rem;
     }
 
     .live-kpi-grid {
@@ -1097,6 +1123,7 @@ body.oled-mode .live-hero,
 body.oled-mode .live-spotlight,
 body.oled-mode .live-kpi-card,
 body.oled-mode .live-kpi-card.is-hot,
+body.oled-mode .live-general-section,
 body.oled-mode .live-lessons-section,
 body.oled-mode .live-lesson-item,
 body.oled-mode .live-status-pill,
@@ -1144,21 +1171,12 @@ body.oled-mode .auth-btn:hover {
 
 body.oled-mode .btn-correct {
     background: var(--correct);
-    color: #000;
-}
-
-body.oled-mode .btn-correct:hover {
-    background: #66ffa0;
+    border-color: var(--correct);
     color: #000;
 }
 
 body.oled-mode .btn-wrong {
     background: var(--wrong);
-    color: #000;
-}
-
-body.oled-mode .btn-wrong:hover {
-    background: #ff647a;
     color: #000;
 }
 

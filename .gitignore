@@ -8,3 +8,4 @@ flask_app/app.db
 .env
 *.log
 uv.lock
+.opencode
