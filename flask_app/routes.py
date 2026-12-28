@@ -1,4 +1,5 @@
 from flask import render_template, flash, redirect, url_for, request, jsonify
+from flask import Response, send_from_directory
 from flask_login import current_user, login_user, logout_user, login_required
 from urllib.parse import urlparse
 from datetime import datetime, timedelta
@@ -17,6 +18,21 @@ LEARNING_POOL_SIZE = app.config['LEARNING_POOL_SIZE']
 STREAK_TO_LEARN = app.config['STREAK_TO_LEARN']
 MASTERY_STREAK = app.config['MASTERY_STREAK']
 LOGIN_ENABLED = app.config['LOGIN']
+
+@app.route('/manifest.webmanifest')
+def web_manifest():
+    return jsonify({
+        'name': 'Vokabeltrainer', 'short_name': 'Vokabeln', 'start_url': '/',
+        'scope': '/', 'display': 'standalone', 'background_color': '#000000',
+        'theme_color': '#000000', 'icons': [
+            {'src': url_for('static', filename='icons/anki-star-192.png'), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
+            {'src': url_for('static', filename='icons/anki-star-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}
+        ]
+    }), 200, {'Content-Type': 'application/manifest+json'}
+
+@app.route('/service-worker.js')
+def service_worker():
+    return send_from_directory(app.static_folder, 'service-worker.js', mimetype='application/javascript')
 
 def has_ever_learned(stats):
     if not stats:
