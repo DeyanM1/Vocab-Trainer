@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
     <link rel="manifest" href="{{ url_for('web_manifest') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/anki-star-192.png') }}">
-    <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='icons/anki-star-512.png') }}">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/anki-star-192.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/anki.svg', v='anki-20261228') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/anki-star-192.png', v='anki-20261228') }}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='icons/anki-star-512.png', v='anki-20261228') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/anki-star-192.png', v='anki-20261228') }}">
     <title>Vokabeltrainer</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261129-live-kpi-no-top-bar') }}">
 </head>

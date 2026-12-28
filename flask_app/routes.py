@@ -25,8 +25,9 @@ def web_manifest():
         'name': 'Vokabeltrainer', 'short_name': 'Vokabeln', 'start_url': '/',
         'scope': '/', 'display': 'standalone', 'background_color': '#000000',
         'theme_color': '#000000', 'icons': [
-            {'src': url_for('static', filename='icons/anki-star-192.png'), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
-            {'src': url_for('static', filename='icons/anki-star-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}
+            {'src': url_for('static', filename='icons/anki-star-192.png', v='anki-20261228'), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+            {'src': url_for('static', filename='icons/anki-star-512.png', v='anki-20261228'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+            {'src': url_for('static', filename='icons/anki.svg', v='anki-20261228'), 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}
         ]
     }), 200, {'Content-Type': 'application/manifest+json'}
 
